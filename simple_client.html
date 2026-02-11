@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>斗地主测试客户端</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .connected { background: #d4edda; }
+        .disconnected { background: #f8d7da; }
+        button { padding: 10px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>斗地主测试客户端</h1>
+    <div id="status" class="status disconnected">未连接</div>
+    <button onclick="connect()">连接服务器</button>
+    <button onclick="testLogin()">测试登录</button>
+    <div id="log"></div>
+
+    <script>
+        let socket = null;
+        
+        function log(msg) {
+            document.getElementById('log').innerHTML += new Date().toLocaleTimeString() + ': ' + msg + '<br>';
+        }
+        
+        function connect() {
+            socket = io('http://localhost:3000');
+            
+            socket.on('connect', () => {
+                document.getElementById('status').className = 'status connected';
+                document.getElementById('status').innerHTML = '已连接到服务器';
+                log('连接成功');
+            });
+            
+            socket.on('connection', (msg) => {
+                log('服务器: ' + msg);
+            });
+        }
+        
+        function testLogin() {
+            if (!socket) {
+                log('请先连接服务器');
+                return;
+            }
+            
+            const loginData = {
+                cmd: 'wxlogin',
+                callindex: 1,
+                data: {
+                    uniqueID: 'test_001',
+                    accountID: 'acc_001',
+                    nickName: '测试玩家',
+                    avatarUrl: ''
+                }
+            };
+            
+            socket.emit('notify', loginData);
+            log('发送登录请求');
+        }
+    </script>
+</body>
+</html>
